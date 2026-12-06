@@ -1,1 +1,1430 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BotMarket</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --gp-green: #01875f;
+      --gp-green-soft: #e6f4ea;
+      --gp-blue: #1a73e8;
+      --red: #d93025;
+      --red-soft: #fce8e6;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ==================== KIRISH EKRANI ==================== */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 26px 20px 24px;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 45%, #f8fafc 100%);
+    }
+
+    .auth-top { display: flex; justify-content: flex-end; }
+
+    .pill-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-hero { text-align: center; margin: 10px 0 22px; }
+
+    .gp-mark {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-hero h1 { font-size: 25px; font-weight: 700; margin-bottom: 6px; }
+    .auth-hero p { font-size: 13.5px; color: var(--muted); line-height: 1.5; max-width: 320px; margin: 0 auto; }
+
+    .auth-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn-google, .btn-telegram {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .btn-google { border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .btn-telegram { border: none; background: var(--gp-blue); color: #fff; }
+
+    .auth-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+    /* ==================== ASOSIY ILOVA ==================== */
+    #mainApp { display: none; padding-bottom: 86px; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 9px; }
+
+    .mini-logo {
+      width: 33px;
+      height: 33px;
+      border-radius: 10px;
+      background: var(--gp-green-soft);
+      color: var(--gp-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .header-title { font-size: 16px; font-weight: 700; }
+
+    .bal-chip {
+      background: var(--gp-green-soft);
+      color: var(--gp-green);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .content { padding: 14px 16px; }
+
+    .promo-banner {
+      background: linear-gradient(135deg, #01875f, #0d9488);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .promo-banner h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .promo-banner p { font-size: 12px; opacity: 0.92; }
+
+    .banner-cta {
+      background: #ffffff;
+      color: var(--gp-green);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .contest-card {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .contest-card h4 { font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 2px; }
+    .contest-card p { font-size: 12px; color: #b45309; }
+
+    .contest-open-btn {
+      background: #92400e;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .search-box:focus-within { background: var(--bg); border-color: var(--gp-green); }
+    .search-box input { border: none; background: transparent; width: 100%; font-size: 14px; outline: none; }
+
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .cat-row::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-tab.active {
+      background: var(--gp-green-soft);
+      color: var(--gp-green);
+      border-color: rgba(1, 135, 95, 0.35);
+    }
+
+    .bot-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .bot-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .bot-item:active { background: var(--surface-2); }
+
+    .bot-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .bot-info { flex: 1; min-width: 0; }
+    .bot-title-line { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .bot-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pay-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
+    .pay-tag.yes { background: var(--gp-green-soft); color: var(--gp-green); }
+    .pay-tag.no { background: var(--red-soft); color: var(--red); }
+
+    .bot-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .bot-rate { font-size: 12px; color: var(--muted); }
+    .bot-rate strong { color: var(--text); }
+
+    .install-btn {
+      background: var(--gp-green-soft);
+      color: var(--gp-green);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+
+    .sub-gate {
+      background: var(--red-soft);
+      border: 1px solid rgba(217, 48, 37, 0.25);
+      color: var(--red);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .sub-gate.ok {
+      background: var(--gp-green-soft);
+      border-color: rgba(1, 135, 95, 0.25);
+      color: var(--gp-green);
+    }
+
+    /* Wheel */
+    .wheel-stage {
+      position: relative;
+      width: 226px;
+      height: 226px;
+      margin: 10px auto 16px;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--red);
+      z-index: 5;
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #0f172a;
+      position: relative;
+      overflow: hidden;
+      transition: transform 4s cubic-bezier(0.14, 0.86, 0.22, 1);
+      background: conic-gradient(
+        #01875f 0deg 90deg,
+        #f1f5f9 90deg 180deg,
+        #1a73e8 180deg 270deg,
+        #e2e8f0 270deg 360deg
+      );
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+    }
+
+    .wheel-label {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .wl-1 { top: 8px; right: 8px; color: #fff; }
+    .wl-2 { bottom: 8px; right: 8px; color: #0f172a; font-size: 24px; }
+    .wl-3 { bottom: 8px; left: 8px; color: #fff; }
+    .wl-4 { top: 8px; left: 8px; color: #0f172a; font-size: 24px; }
+
+    .wheel-center {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      z-index: 3;
+    }
+
+    .inline-row { display: flex; gap: 8px; }
+    .inline-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-primary-gp {
+      width: 100%;
+      background: var(--gp-green);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary-gp:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-secondary-gp {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wallet-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      word-break: break-all;
+      margin: 10px 0 12px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field textarea { height: 74px; resize: none; }
+
+    .pay-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pay-opt {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pay-opt.active-yes { background: var(--gp-green-soft); border-color: var(--gp-green); color: var(--gp-green); }
+    .pay-opt.active-no { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 0 9px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--gp-green); }
+    .nav-pill { padding: 3px 14px; border-radius: 999px; font-size: 17px; }
+    .nav-btn.active .nav-pill { background: var(--gp-green-soft); }
+
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet-box {
+      background: var(--bg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px 28px;
+    }
+
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .x-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-2); font-size: 18px; cursor: pointer; }
+
+    .star-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .star-chip { border: 1px solid var(--border); background: var(--surface); padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .star-chip.active { background: #fef7e0; border-color: var(--amber); color: #b06000; }
+
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+    .review-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .review-body { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. KIRISH EKRANI ==================== -->
+  <section id="authScreen">
+    <div class="auth-top">
+      <button class="pill-btn" onclick="switchLang()" id="authLangBtn">RU / EN</button>
+    </div>
+
+    <div>
+      <div class="auth-hero">
+        <div class="gp-mark">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M5 3.5L19.5 12L5 20.5V3.5Z" fill="#01875f"/>
+          </svg>
+        </div>
+        <h1>BotMarket</h1>
+        <p data-t="authSub">Telegram-боты, колесо фортуны по подписке на канал, промокоды и недельный конкурс на $100.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="auth-actions">
+        <button class="btn-google" onclick="handleGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.77z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1C3.25 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.27C.46 8.23 0 10.06 0 12s.46 3.77 1.27 5.38l4.01-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.62l4.01 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+          </svg>
+          <span data-t="loginGoogle">Войти через Google</span>
+        </button>
+
+        <button class="btn-telegram" onclick="handleTelegramLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l16.01-6.16c.73-.3 1.4.18 1.15 1.28l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+          </svg>
+          <span data-t="loginTg">Войти через Telegram</span>
+        </button>
+      </div>
+      <div class="auth-note" data-t="authNote">Промокоды здесь: @Botmarketttt</div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ASOSIY ILOVA ==================== -->
+  <div id="mainApp">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="mini-logo">▶</div>
+        <div class="header-title">BotMarket</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="bal-chip" onclick="switchTab('account')" id="topBalance">$0.00</div>
+        <button class="pill-btn" onclick="switchLang()" id="appLangBtn">RU/EN</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: BOTLAR KATALOGI -->
+    <main class="content" id="tabCatalog">
+      <div class="promo-banner" onclick="openPromoChannel()">
+        <div>
+          <h3 data-t="chanTitle">🎁 Промокоды здесь!</h3>
+          <p data-t="chanSub">Канал @Botmarketttt — актуальные промокоды</p>
+        </div>
+        <button class="banner-cta" data-t="chanBtn">Открыть ↗</button>
+      </div>
+
+      <!-- Konkurs bloki (bosilganda ochiladi va 7 kundan keyin o'chib ketadi) -->
+      <div class="contest-card" id="contestBanner" onclick="openContestModal()">
+        <div>
+          <h4 data-t="contestTitle">🏆 Конкурс: $100 на 20 человек</h4>
+          <p id="contestTimerText">Осталось: 7д 00ч</p>
+        </div>
+        <button class="contest-open-btn" data-t="openContestBtn">Открыть</button>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" oninput="renderBots()" placeholder="Поиск..." />
+      </div>
+
+      <div class="cat-row">
+        <button class="cat-tab active" onclick="selectCat('all', this)" data-t="catAll">Все</button>
+        <button class="cat-tab" onclick="selectCat('ai', this)" data-t="catAi">🧠 AI</button>
+        <button class="cat-tab" onclick="selectCat('wallet', this)" data-t="catWallet">💼 Wallet</button>
+      </div>
+
+      <div class="bot-list" id="botList"></div>
+    </main>
+
+    <!-- TAB 2: BONUSLAR (OBUNA + WHEEL + PROMO + REF) -->
+    <main class="content" id="tabBonus" style="display:none;">
+      <div class="card-box" style="text-align:center;">
+        <div class="card-title" data-t="wheelTitle">🎡 Колесо Фортуны</div>
+        <div class="card-sub" data-t="wheelSub">Для вращения нужна подписка на канал @Botmarketttt. Приз $1 выпадает редко.</div>
+
+        <div class="sub-gate" id="subStatusBox" data-t="subRequiredMsg">
+          ❗ Сначала подпишитесь на канал @Botmarketttt и нажмите «Я подписался».
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="btn-secondary-gp" style="flex:1;" onclick="openPromoChannel()" data-t="subChannelBtn">1. Подписаться ↗</button>
+          <button class="btn-secondary-gp" style="flex:1;" onclick="verifySubscription()" data-t="checkSubBtn">2. Я подписался</button>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <div class="wheel-disc" id="wheelDisc">
+            <div class="wheel-label wl-1">$1</div>
+            <div class="wheel-label wl-2">🤞</div>
+            <div class="wheel-label wl-3">$0.1</div>
+            <div class="wheel-label wl-4">🤞</div>
+          </div>
+          <div class="wheel-center">GO</div>
+        </div>
+
+        <button class="btn-primary-gp" id="spinBtn" onclick="spinWheel()" data-t="spinBtn">Крутить колесо</button>
+        <div id="spinResult" style="font-size:13px; font-weight:700; color:var(--gp-green); margin-top:4px;"></div>
+      </div>
+
+      <!-- Promokod -->
+      <div class="card-box">
+        <div class="card-title" data-t="promoTitle">🎟️ Промокод</div>
+        <div class="card-sub">
+          <span data-t="promoSub">Промокоды здесь:</span>
+          <a href="#" onclick="openPromoChannel(); return false;" style="color:var(--gp-blue); font-weight:700;">@Botmarketttt</a>
+        </div>
+        <div class="inline-row">
+          <input type="text" id="promoInput" placeholder="PROMO..." style="text-transform:uppercase;" />
+          <button class="install-btn" style="border-radius:12px; padding:0 18px;" onclick="applyPromo()" data-t="applyBtn">ОК</button>
+        </div>
+      </div>
+
+      <!-- Referal ($0.1) -->
+      <div class="card-box">
+        <div class="card-title" data-t="refTitle">👥 Рефералы (+$0.1 за друга)</div>
+        <div class="card-sub" data-t="refSub">Приглашайте друзей и получайте $0.1 за каждого реферала.</div>
+        <div class="wallet-box" id="refLinkBox">https://t.me/Botmarketttt?start=ref_user</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary-gp" style="flex:1;" onclick="copyRef()" data-t="copyRefBtn">Копировать</button>
+          <button class="btn-primary-gp" style="flex:1; margin-bottom:0;" onclick="shareRef()" data-t="shareRefBtn">Пригласить</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;" id="refStats">Рефералов: 0 ($0.00)</div>
+      </div>
+    </main>
+
+    <!-- TAB 3: CONSOLE ($10) -->
+    <main class="content" id="tabConsole" style="display:none;">
+      <div class="card-box" id="consoleLockedBox">
+        <div style="font-size:12px; font-weight:700; color:var(--gp-green); margin-bottom:4px;">DEVELOPER CONSOLE</div>
+        <div style="font-size:28px; font-weight:800; color:var(--gp-green); margin-bottom:6px;">$10</div>
+        <p style="font-size:13px; color:var(--muted);" data-t="payInfoText">
+          Переведите $10 на адрес ниже для доступа к Console:
+        </p>
+        <div class="wallet-box">UQCNW4d8rxd2KyGRBy6Y-30m-a81TW6LLdmdOQxIHXl03gYp</div>
+        <button class="btn-primary-gp" onclick="openWalletPayment()" data-t="payNowBtn">💳 Оплатить $10</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary-gp" style="flex:1;" onclick="copyWallet()" data-t="copyAddrBtn">Копировать</button>
+          <button class="btn-secondary-gp" style="flex:1;" onclick="confirmPayment()" data-t="paidConfirmBtn">Я оплатил</button>
+        </div>
+      </div>
+
+      <div id="consoleFormBox" style="display:none;">
+        <h2 style="font-size:18px; margin-bottom:12px;" data-t="addBotHeading">Добавить бота</h2>
+        <div class="field"><label data-t="lblName">Название</label><input type="text" id="bName" /></div>
+        <div class="field"><label data-t="lblUser">Username (@...)</label><input type="text" id="bUser" /></div>
+        <div class="field">
+          <label data-t="lblCat">Категория</label>
+          <select id="bCat">
+            <option value="ai">🧠 AI</option>
+            <option value="wallet">💼 Wallet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-t="lblPay">Статус выплат</label>
+          <div class="pay-choice">
+            <div class="pay-opt active-yes" id="pYes" onclick="setPay(true)" data-t="paysYes">✅ Платит</div>
+            <div class="pay-opt" id="pNo" onclick="setPay(false)" data-t="paysNo">❌ Не платит</div>
+          </div>
+        </div>
+        <div class="field"><label data-t="lblDesc">Описание</label><textarea id="bDesc"></textarea></div>
+        <button class="btn-primary-gp" onclick="createBot()" data-t="publishBtn">Опубликовать</button>
+      </div>
+    </main>
+
+    <!-- TAB 4: PROFIL VA USDT PUL CHIQARISH ($10 - $100) -->
+    <main class="content" id="tabAccount" style="display:none;">
+      <div class="card-box">
+        <div style="font-size:16px; font-weight:700; margin-bottom:2px;" id="accName">User</div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;" id="accMethod">Telegram</div>
+
+        <div style="background:var(--gp-green-soft); border-radius:14px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12px; color:var(--gp-green); font-weight:600;" data-t="yourBal">Баланс</div>
+          <div style="font-size:28px; font-weight:800; color:var(--gp-green);" id="accBalance">$0.00</div>
+          <div style="font-size:11.5px; color:var(--gp-green);" data-t="withdrawLimits">Вывод USDT: мин $10 — макс $100</div>
+        </div>
+
+        <div class="field">
+          <label data-t="usdtAddrLbl">Ваш USDT адрес (TRC20 / TON)</label>
+          <input type="text" id="withdrawUsdtAddr" placeholder="T... или UQ... (USDT)" />
+        </div>
+        <div class="field">
+          <label data-t="withdrawAmtLbl">Сумма вывода ($10 – $100)</label>
+          <input type="number" id="withdrawAmt" min="10" max="100" step="0.1" placeholder="10" />
+        </div>
+        <button class="btn-primary-gp" onclick="requestUsdtWithdraw()" data-t="withdrawBtn">💸 Вывести USDT</button>
+      </div>
+
+      <div class="card-box">
+        <div style="font-size:13px; margin-bottom:10px;" id="accConsoleStatus">Console ($10): Locked</div>
+        <button class="pill-btn" onclick="logout()" data-t="logoutBtn">Выйти</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navCatalog" onclick="switchTab('catalog')">
+        <div class="nav-pill">📱</div>
+        <span data-t="navBots">Боты</span>
+      </button>
+      <button class="nav-btn" id="navBonus" onclick="switchTab('bonus')">
+        <div class="nav-pill">🎡</div>
+        <span data-t="navBonus">Бонусы</span>
+      </button>
+      <button class="nav-btn" id="navConsole" onclick="switchTab('console')">
+        <div class="nav-pill">🛠️</div>
+        <span>Console</span>
+      </button>
+      <button class="nav-btn" id="navAccount" onclick="switchTab('account')">
+        <div class="nav-pill">💰</div>
+        <span data-t="navAcc">Вывод</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 3. BOT TAFSILOTI VA OTZIVLAR ==================== -->
+  <div class="sheet-backdrop" id="detailSheet">
+    <div class="sheet-box">
+      <div class="sheet-top">
+        <h2 id="shTitle" style="font-size:18px;">Bot</h2>
+        <button class="x-btn" onclick="closeSheet('detailSheet')">×</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="bot-icon" id="shIcon">🤖</div>
+        <div>
+          <span class="pay-tag yes" id="shPay">Платит</span>
+          <div style="font-size:13px; color:var(--muted); margin-top:5px;" id="shMeta">★ 5.0</div>
+        </div>
+      </div>
+
+      <p id="shDesc" style="font-size:13.5px; color:var(--text); line-height:1.5; margin-bottom:14px;"></p>
+      <button class="btn-primary-gp" id="shLaunch" style="margin-bottom:16px;" data-t="openInTg">Открыть в Telegram</button>
+
+      <h3 style="font-size:15px; margin-bottom:8px;" data-t="reviewsTitle">Отзывы</h3>
+      <div class="star-row">
+        <button class="star-chip" onclick="pickStar(1)">1 ★</button>
+        <button class="star-chip" onclick="pickStar(2)">2 ★</button>
+        <button class="star-chip" onclick="pickStar(3)">3 ★</button>
+        <button class="star-chip" onclick="pickStar(4)">4 ★</button>
+        <button class="star-chip active" onclick="pickStar(5)">5 ★</button>
+      </div>
+
+      <div class="field"><textarea id="revText" placeholder="Отзыв..."></textarea></div>
+      <button class="install-btn" style="width:100%; border-radius:12px; padding:10px;" onclick="submitReview()" data-t="sendRev">Отправить отзыв</button>
+      <div id="shReviews"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. KONKURS MODAL SHEET ==================== -->
+  <div class="sheet-backdrop" id="contestSheet">
+    <div class="sheet-box">
+      <div class="sheet-top">
+        <h2 style="font-size:18px;" data-t="contestTitle">🏆 Конкурс: $100 на 20 человек</h2>
+        <button class="x-btn" onclick="closeSheet('contestSheet')">×</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted); line-height:1.5; margin-bottom:12px;" data-t="contestDetailDesc">
+        Призовой фонд $100 делится между 20 победителями (по $5 каждому). Конкурс действует ровно 7 дней, после чего автоматически завершается.
+      </p>
+      <div class="wallet-box" id="contestModalTimer">Осталось: 7д 00ч</div>
+      <button class="btn-primary-gp" onclick="joinContest()" data-t="joinContestBtn">Участвовать в конкурсе</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const GOOGLE_CLIENT_ID = "";
+    const CONSOLE_WALLET = "UQCNW4d8rxd2KyGRBy6Y-30m-a81TW6LLdmdOQxIHXl03gYp";
+    const PROMO_CHANNEL_URL = "https://t.me/Botmarketttt";
+    const PAYOUT_CHANNEL_URL = "https://t.me/+RIf245DbfsYxODQy";
+
+    // Konkurs 1 haftadan (7 kun = 7 * 24 * 3600 * 1000 ms) keyin avtomatik o'chib ketadi
+    const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+    let contestStart = Number(localStorage.getItem('bm_contest_start'));
+    if (!contestStart) {
+      contestStart = Date.now();
+      localStorage.setItem('bm_contest_start', String(contestStart));
+    }
+
+    let lang = 'ru';
+    let currentCat = 'all';
+    let authProvider = null;
+    let currentUserName = "User";
+    let balance = 0.0;
+    let refCount = 0;
+    let isSubscribedChannel = false;
+    let consoleBought = false;
+    let payStatusNew = true;
+    let activeBotId = null;
+    let chosenStar = 5;
+    let wheelRotation = 0;
+    let isSpinning = false;
+    const usedPromos = new Set();
+
+    const validPromos = {
+      "BOT100": 0.50,
+      "START": 0.25,
+      "MARKET": 1.00
+    };
+
+    const dict = {
+      ru: {
+        authSub: "Telegram-боты, колесо фортуны по подписке на канал, промокоды и недельный конкурс на $100.",
+        loginGoogle: "Войти через Google",
+        loginTg: "Войти через Telegram",
+        authNote: "Промокоды здесь: @Botmarketttt",
+        chanTitle: "🎁 Промокоды здесь!",
+        chanSub: "Канал @Botmarketttt — актуальные промокоды",
+        chanBtn: "Открыть ↗",
+        contestTitle: "🏆 Конкурс: $100 на 20 человек",
+        openContestBtn: "Открыть",
+        contestDetailDesc: "Призовой фонд $100 делится между 20 победителями (по $5 каждому). Конкурс длится 7 дней и исчезает после окончания недели.",
+        joinContestBtn: "Участвовать в конкурсе",
+        searchPh: "Поиск...",
+        catAll: "Все",
+        catAi: "🧠 AI",
+        catWallet: "💼 Wallet",
+        paysYes: "Платит",
+        paysNo: "Не платит",
+        openBtn: "Открыть",
+        wheelTitle: "🎡 Колесо Фортуны",
+        wheelSub: "Для вращения нужна подписка на @Botmarketttt. $1 выпадает редко.",
+        subRequiredMsg: "❗ Сначала подпишитесь на @Botmarketttt и нажмите «2. Я подписался».",
+        subOkMsg: "✅ Подписка на @Botmarketttt подтверждена! Можно крутить колесо.",
+        subChannelBtn: "1. Подписаться ↗",
+        checkSubBtn: "2. Я подписался",
+        spinBtn: "Крутить колесо",
+        promoTitle: "🎟️ Промокод",
+        promoSub: "Промокоды здесь:",
+        applyBtn: "ОК",
+        refTitle: "👥 Рефералы (+$0.1 за друга)",
+        refSub: "Приглашайте друзей и получайте $0.1 за каждого реферала.",
+        copyRefBtn: "Копировать",
+        shareRefBtn: "Пригласить",
+        payInfoText: "Переведите $10 на адрес ниже для доступа к Console:",
+        payNowBtn: "💳 Оплатить $10",
+        copyAddrBtn: "Копировать",
+        paidConfirmBtn: "Я оплатил",
+        addBotHeading: "Добавить бота",
+        lblName: "Название",
+        lblUser: "Username (@...)",
+        lblCat: "Категория",
+        lblPay: "Статус выплат",
+        lblDesc: "Описание",
+        publishBtn: "Опубликовать",
+        yourBal: "Баланс",
+        withdrawLimits: "Вывод USDT: мин $10 — макс $100",
+        usdtAddrLbl: "Ваш USDT адрес (TRC20 / TON)",
+        withdrawAmtLbl: "Сумма вывода ($10 – $100)",
+        withdrawBtn: "💸 Вывести USDT",
+        logoutBtn: "Выйти",
+        navBots: "Боты",
+        navBonus: "Бонусы",
+        navAcc: "Вывод",
+        openInTg: "Открыть в Telegram",
+        reviewsTitle: "Отзывы",
+        revPh: "Напишите отзыв...",
+        sendRev: "Отправить отзыв",
+        revCount: "отзывов"
+      },
+      en: {
+        authSub: "Telegram bots, channel-gated lucky wheel, promo codes, and weekly $100 contest.",
+        loginGoogle: "Continue with Google",
+        loginTg: "Continue with Telegram",
+        authNote: "Promo codes here: @Botmarketttt",
+        chanTitle: "🎁 Promo codes here!",
+        chanSub: "Channel @Botmarketttt — fresh promo codes",
+        chanBtn: "Open ↗",
+        contestTitle: "🏆 Contest: $100 for 20 winners",
+        openContestBtn: "Open",
+        contestDetailDesc: "$100 prize pool split among 20 winners ($5 each). Contest runs for 7 days and disappears automatically after 1 week.",
+        joinContestBtn: "Join Contest",
+        searchPh: "Search...",
+        catAll: "All",
+        catAi: "🧠 AI",
+        catWallet: "💼 Wallet",
+        paysYes: "Pays",
+        paysNo: "No payout",
+        openBtn: "Open",
+        wheelTitle: "🎡 Lucky Wheel",
+        wheelSub: "Subscribe to @Botmarketttt to spin. $1 is rare.",
+        subRequiredMsg: "❗ Subscribe to @Botmarketttt first and tap «2. Subscribed».",
+        subOkMsg: "✅ Subscription to @Botmarketttt confirmed! You can spin.",
+        subChannelBtn: "1. Subscribe ↗",
+        checkSubBtn: "2. Subscribed",
+        spinBtn: "Spin Wheel",
+        promoTitle: "🎟️ Promo Code",
+        promoSub: "Promo codes here:",
+        applyBtn: "Apply",
+        refTitle: "👥 Referrals (+$0.1 per friend)",
+        refSub: "Invite friends and earn $0.1 per referral.",
+        copyRefBtn: "Copy",
+        shareRefBtn: "Invite",
+        payInfoText: "Send $10 to the address below to unlock Console:",
+        payNowBtn: "💳 Pay $10",
+        copyAddrBtn: "Copy",
+        paidConfirmBtn: "I Paid",
+        addBotHeading: "Add Bot",
+        lblName: "Name",
+        lblUser: "Username (@...)",
+        lblCat: "Category",
+        lblPay: "Payout Status",
+        lblDesc: "Description",
+        publishBtn: "Publish",
+        yourBal: "Balance",
+        withdrawLimits: "USDT Withdrawal: min $10 — max $100",
+        usdtAddrLbl: "Your USDT address (TRC20 / TON)",
+        withdrawAmtLbl: "Amount ($10 – $100)",
+        withdrawBtn: "💸 Withdraw USDT",
+        logoutBtn: "Sign out",
+        navBots: "Bots",
+        navBonus: "Bonuses",
+        navAcc: "Withdraw",
+        openInTg: "Open in Telegram",
+        reviewsTitle: "Reviews",
+        revPh: "Write a review...",
+        sendRev: "Post Review",
+        revCount: "reviews"
+      }
+    };
+
+    const bots = [
+      {
+        id: 1,
+        name: "ChatGPT",
+        username: "ChatGPT",
+        cat: "ai",
+        pays: false,
+        icon: "🧠",
+        descRu: "AI-ассистент для ответов, идей, текстов и кода в Telegram.",
+        descEn: "AI assistant for answers, ideas, writing, and code inside Telegram.",
+        reviews: [{ author: "User", stars: 5, text: "Удобно использовать прямо в Telegram." }]
+      },
+      {
+        id: 2,
+        name: "Telegram Wallet",
+        username: "wallet",
+        cat: "wallet",
+        pays: true,
+        icon: "💼",
+        descRu: "Встроенный кошелёк в Telegram для хранения, отправки и вывода криптовалюты.",
+        descEn: "Built-in Telegram wallet for holding, sending, and withdrawing crypto.",
+        reviews: [{ author: "User", stars: 5, text: "Вывод и переводы работают быстро." }]
+      }
+    ];
+
+    /* ==================== KONKURS 1 HAFTADAN KEYIN O'CHIB KETISHI ==================== */
+    function checkContestExpiry() {
+      const remaining = (contestStart + WEEK_MS) - Date.now();
+      const banner = document.getElementById('contestBanner');
+      if (remaining <= 0) {
+        banner.style.display = 'none';
+        closeSheet('contestSheet');
+        return false;
+      }
+      banner.style.display = 'flex';
+      const days = Math.floor(remaining / (24 * 3600 * 1000));
+      const hours = Math.floor((remaining % (24 * 3600 * 1000)) / (3600 * 1000));
+      const timerLabel = lang === 'ru' ? `Осталось: ${days}д ${hours}ч` : `Left: ${days}d ${hours}h`;
+      document.getElementById('contestTimerText').innerText = timerLabel;
+      document.getElementById('contestModalTimer').innerText = timerLabel;
+      return true;
+    }
+
+    function openContestModal() {
+      if (!checkContestExpiry()) return;
+      document.getElementById('contestSheet').classList.add('open');
+    }
+
+    function joinContest() {
+      if (!checkContestExpiry()) return;
+      tg.showAlert(
+        lang === 'ru'
+          ? "Вы добавлены в список участников конкурса ($100 / 20 мест)!"
+          : "You joined the contest ($100 / 20 winners)!"
+      );
+      closeSheet('contestSheet');
+    }
+
+    /* ==================== KANALGA OBUNA VA WHEEL ($1 KAM TUSHADI) ==================== */
+    function openPromoChannel() {
+      tg.openTelegramLink(PROMO_CHANNEL_URL);
+    }
+
+    function verifySubscription() {
+      // Haqiqiy avtomatik obuna tekshiruvi uchun Telegram Bot API getChatMember backend kerak bo'ladi;
+      // hozir foydalanuvchi kanalga kirib tasdiqlaganda ruxsat beriladi.
+      isSubscribedChannel = true;
+      const box = document.getElementById('subStatusBox');
+      box.className = 'sub-gate ok';
+      box.innerText = dict[lang].subOkMsg;
+      tg.HapticFeedback.notificationOccurred('success');
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+
+      if (!isSubscribedChannel) {
+        tg.showAlert(
+          lang === 'ru'
+            ? "Сначала подпишитесь на @Botmarketttt и нажмите «2. Я подписался»!"
+            : "Subscribe to @Botmarketttt first and tap «2. Subscribed»!"
+        );
+        return;
+      }
+
+      const today = new Date().toDateString();
+      if (localStorage.getItem('bm_last_spin') === today) {
+        tg.showAlert(lang === 'ru' ? "Сегодня колесо уже крутили!" : "Already spun today!");
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+
+      // $1 tushish ehtimoli juda kam (2%), $0.1 -> 48%, 🤞 -> 50%
+      const r = Math.random();
+      let chosen;
+      if (r < 0.02) {
+        chosen = { amount: 1.0, stopAngle: 315 }; // $1 (kamdan-kam)
+      } else if (r < 0.50) {
+        chosen = { amount: 0.1, stopAngle: 135 }; // $0.1
+      } else {
+        chosen = { amount: 0.0, stopAngle: Math.random() < 0.5 ? 225 : 45 }; // 🤞
+      }
+
+      wheelRotation += 1440 + chosen.stopAngle;
+      document.getElementById('wheelDisc').style.transform = `rotate(${wheelRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        document.getElementById('spinBtn').disabled = false;
+        localStorage.setItem('bm_last_spin', today);
+
+        if (chosen.amount > 0) {
+          balance += chosen.amount;
+          updateBalanceUI();
+          document.getElementById('spinResult').innerText =
+            lang === 'ru' ? `🎉 Выигрыш: +$${chosen.amount}!` : `🎉 Won: +$${chosen.amount}!`;
+        } else {
+          document.getElementById('spinResult').innerText =
+            lang === 'ru' ? "🤞 Сегодня без приза." : "🤞 No prize today.";
+        }
+      }, 4000);
+    }
+
+    /* ==================== USDT PUL CHIQARISH VA KANALGA XABAR ==================== */
+    function requestUsdtWithdraw() {
+      const usdtAddr = document.getElementById('withdrawUsdtAddr').value.trim();
+      const amt = parseFloat(document.getElementById('withdrawAmt').value);
+
+      if (!usdtAddr) {
+        tg.showAlert(lang === 'ru' ? "Введите USDT адрес!" : "Enter USDT address!");
+        return;
+      }
+      if (isNaN(amt) || amt < 10 || amt > 100) {
+        tg.showAlert(lang === 'ru' ? "Вывод от $10 до $100!" : "Withdrawal must be $10 – $100!");
+        return;
+      }
+      if (balance < amt) {
+        tg.showAlert(lang === 'ru' ? "Недостаточно средств!" : "Insufficient balance!");
+        return;
+      }
+
+      balance -= amt;
+      updateBalanceUI();
+
+      // https://t.me/+RIf245DbfsYxODQy kanaliga yuboriladigan xabar matni
+      const payoutMessage =
+        `✅ ВЫВОД СРЕДСТВ (USDT)\n` +
+        `👤 Пользователь: ${currentUserName}\n` +
+        `💵 Сумма: $${amt.toFixed(2)} USDT\n` +
+        `🏦 Адрес: ${usdtAddr}`;
+
+      // Agar backend webhook ulansa, kanalga avtomatik post ketadi:
+      sendPayoutNotificationToChannel(payoutMessage);
+
+      document.getElementById('withdrawAmt').value = '';
+      tg.showAlert(
+        lang === 'ru'
+          ? `Вывод $${amt.toFixed(2)} USDT оформлен! Уведомление подготовлено для канала выплат.`
+          : `USDT withdrawal of $${amt.toFixed(2)} submitted! Payout report prepared for channel.`
+      );
+    }
+
+    function sendPayoutNotificationToChannel(msg) {
+      // Kanalga avtomatik yuborish uchun o'z Bot API / Backend URL'ingizni qo'ying:
+      // fetch("https://YOUR_BACKEND/notify-payout", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ channel: PAYOUT_CHANNEL_URL, text: msg }) }).catch(()=>{});
+      console.log("Payout channel message:", PAYOUT_CHANNEL_URL, "\n" + msg);
+    }
+
+    /* ==================== UMUMIY FUNKSIYALAR ==================== */
+    function updateBalanceUI() {
+      const f = `$${balance.toFixed(2)}`;
+      document.getElementById('topBalance').innerText = f;
+      document.getElementById('accBalance').innerText = f;
+      document.getElementById('refStats').innerText =
+        lang === 'ru'
+          ? `Рефералов: ${refCount} ($${(refCount * 0.1).toFixed(2)})`
+          : `Referrals: ${refCount} ($${(refCount * 0.1).toFixed(2)})`;
+    }
+
+    function switchLang() {
+      lang = lang === 'ru' ? 'en' : 'ru';
+      document.getElementById('authLangBtn').innerText = lang === 'ru' ? 'RU / EN' : 'EN / RU';
+      document.getElementById('appLangBtn').innerText = lang === 'ru' ? 'RU/EN' : 'EN/RU';
+
+      const d = dict[lang];
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (d[k]) el.innerText = d[k];
+      });
+      document.getElementById('searchInput').placeholder = d.searchPh;
+      document.getElementById('revText').placeholder = d.revPh;
+      document.getElementById('subStatusBox').innerText = isSubscribedChannel ? d.subOkMsg : d.subRequiredMsg;
+      checkContestExpiry();
+      renderBots();
+      updateAccountView();
+      updateBalanceUI();
+    }
+
+    function enterApp(provider, name) {
+      authProvider = provider;
+      currentUserName = name;
+      const uid = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('refLinkBox').innerText = `https://t.me/Botmarketttt?start=ref_${uid}`;
+      document.getElementById('accName').innerText = name;
+      updateAccountView();
+      updateBalanceUI();
+      checkContestExpiry();
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      renderBots();
+    }
+
+    function handleTelegramLogin() {
+      const tgUser = tg.initDataUnsafe?.user;
+      const name = tgUser?.first_name || tgUser?.username || "Telegram User";
+      enterApp("Telegram", name);
+    }
+
+    function handleGoogleLogin() {
+      if (!GOOGLE_CLIENT_ID || !window.google?.accounts?.oauth2) {
+        tg.showAlert(
+          lang === 'ru'
+            ? "Для Google входа нужен ваш Google Client ID. Сейчас войдите через Telegram."
+            : "Google login requires your Google Client ID. Use Telegram login now."
+        );
+        return;
+      }
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid profile email",
+        callback: async (resp) => {
+          if (!resp.access_token) return;
+          try {
+            const r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: `Bearer ${resp.access_token}` }
+            });
+            const info = await r.json();
+            enterApp("Google", info.name || info.email || "Google User");
+          } catch {
+            enterApp("Google", "Google User");
+          }
+        }
+      });
+      client.requestAccessToken();
+    }
+
+    function logout() {
+      authProvider = null;
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function updateAccountView() {
+      document.getElementById('accMethod').innerText = `${authProvider || '-'}`;
+      document.getElementById('accConsoleStatus').innerText =
+        lang === 'ru'
+          ? `Console ($10): ${consoleBought ? 'Открыт ✅' : 'Закрыт'}`
+          : `Console ($10): ${consoleBought ? 'Unlocked ✅' : 'Locked'}`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabCatalog').style.display = tab === 'catalog' ? 'block' : 'none';
+      document.getElementById('tabBonus').style.display = tab === 'bonus' ? 'block' : 'none';
+      document.getElementById('tabConsole').style.display = tab === 'console' ? 'block' : 'none';
+      document.getElementById('tabAccount').style.display = tab === 'account' ? 'block' : 'none';
+
+      document.getElementById('navCatalog').classList.toggle('active', tab === 'catalog');
+      document.getElementById('navBonus').classList.toggle('active', tab === 'bonus');
+      document.getElementById('navConsole').classList.toggle('active', tab === 'console');
+      document.getElementById('navAccount').classList.toggle('active', tab === 'account');
+
+      if (tab === 'console') {
+        document.getElementById('consoleLockedBox').style.display = consoleBought ? 'none' : 'block';
+        document.getElementById('consoleFormBox').style.display = consoleBought ? 'block' : 'none';
+      }
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (!code) return;
+      if (usedPromos.has(code)) {
+        tg.showAlert(lang === 'ru' ? "Промокод уже использован!" : "Promo already used!");
+        return;
+      }
+      if (validPromos[code]) {
+        usedPromos.add(code);
+        balance += validPromos[code];
+        updateBalanceUI();
+        document.getElementById('promoInput').value = '';
+        tg.showAlert(lang === 'ru' ? `+$${validPromos[code].toFixed(2)} начислено!` : `+$${validPromos[code].toFixed(2)} added!`);
+      } else {
+        tg.showAlert(lang === 'ru' ? "Неверный промокод. Смотрите @Botmarketttt" : "Invalid promo. Check @Botmarketttt");
+      }
+    }
+
+    function copyRef() {
+      navigator.clipboard?.writeText(document.getElementById('refLinkBox').innerText);
+      tg.showAlert(lang === 'ru' ? "Ссылка скопирована!" : "Link copied!");
+    }
+
+    function shareRef() {
+      const link = encodeURIComponent(document.getElementById('refLinkBox').innerText);
+      const text = encodeURIComponent("BotMarket — промокоды @Botmarketttt, колесо фортуны и конкурс на $100!");
+      tg.openTelegramLink(`https://t.me/share/url?url=${link}&text=${text}`);
+    }
+
+    function selectCat(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderBots();
+    }
+
+    function avgRating(bot) {
+      if (!bot.reviews.length) return "5.0";
+      return (bot.reviews.reduce((s, r) => s + r.stars, 0) / bot.reviews.length).toFixed(1);
+    }
+
+    function renderBots() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('botList');
+      const d = dict[lang];
+      list.innerHTML = '';
+
+      bots
+        .filter(b => {
+          const desc = lang === 'ru' ? b.descRu : b.descEn;
+          return (currentCat === 'all' || b.cat === currentCat) &&
+                 (b.name.toLowerCase().includes(q) || desc.toLowerCase().includes(q));
+        })
+        .forEach(bot => {
+          const desc = lang === 'ru' ? bot.descRu : bot.descEn;
+          list.innerHTML += `
+            <div class="bot-item" onclick="openSheet(${bot.id})">
+              <div class="bot-icon">${bot.icon}</div>
+              <div class="bot-info">
+                <div class="bot-title-line">
+                  <div class="bot-name">${bot.name}</div>
+                  <span class="pay-tag ${bot.pays ? 'yes' : 'no'}">${bot.pays ? d.paysYes : d.paysNo}</span>
+                </div>
+                <div class="bot-sub">${desc}</div>
+                <div class="bot-rate"><strong>${avgRating(bot)} ★</strong> · ${bot.reviews.length} ${d.revCount}</div>
+              </div>
+              <button class="install-btn" onclick="event.stopPropagation(); openBotUrl('${bot.username}')">${d.openBtn}</button>
+            </div>
+          `;
+        });
+    }
+
+    function openBotUrl(username) {
+      tg.openTelegramLink(`https://t.me/${username}`);
+    }
+
+    function copyWallet() {
+      navigator.clipboard?.writeText(CONSOLE_WALLET);
+      tg.showAlert(lang === 'ru' ? "Адрес скопирован!" : "Address copied!");
+    }
+
+    function openWalletPayment() {
+      tg.openLink(`https://app.tonkeeper.com/transfer/${CONSOLE_WALLET}?text=BotMarket%20Console%2010USD`);
+    }
+
+    function confirmPayment() {
+      tg.showConfirm(
+        lang === 'ru' ? "Подтвердить оплату $10?" : "Confirm $10 payment?",
+        (ok) => {
+          if (ok) {
+            consoleBought = true;
+            updateAccountView();
+            switchTab('console');
+          }
+        }
+      );
+    }
+
+    function setPay(val) {
+      payStatusNew = val;
+      document.getElementById('pYes').className = val ? 'pay-opt active-yes' : 'pay-opt';
+      document.getElementById('pNo').className = !val ? 'pay-opt active-no' : 'pay-opt';
+    }
+
+    function createBot() {
+      const name = document.getElementById('bName').value.trim();
+      const username = document.getElementById('bUser').value.replace('@', '').trim();
+      const cat = document.getElementById('bCat').value;
+      const desc = document.getElementById('bDesc').value.trim();
+
+      if (!name || !username || !desc) {
+        tg.showAlert(lang === 'ru' ? "Заполните все поля" : "Fill all fields");
+        return;
+      }
+
+      bots.unshift({
+        id: Date.now(),
+        name,
+        username,
+        cat,
+        pays: payStatusNew,
+        icon: cat === 'wallet' ? '💼' : '🧠',
+        descRu: desc,
+        descEn: desc,
+        reviews: []
+      });
+
+      document.getElementById('bName').value = '';
+      document.getElementById('bUser').value = '';
+      document.getElementById('bDesc').value = '';
+      switchTab('catalog');
+      renderBots();
+    }
+
+    function openSheet(id) {
+      activeBotId = id;
+      const bot = bots.find(b => b.id === id);
+      const d = dict[lang];
+
+      document.getElementById('shTitle').innerText = bot.name;
+      document.getElementById('shIcon').innerText = bot.icon;
+      document.getElementById('shDesc').innerText = lang === 'ru' ? bot.descRu : bot.descEn;
+
+      const payEl = document.getElementById('shPay');
+      payEl.innerText = bot.pays ? d.paysYes : d.paysNo;
+      payEl.className = `pay-tag ${bot.pays ? 'yes' : 'no'}`;
+
+      document.getElementById('shMeta').innerText = `${avgRating(bot)} ★ · ${bot.reviews.length} ${d.revCount}`;
+      document.getElementById('shLaunch').onclick = () => openBotUrl(bot.username);
+
+      document.getElementById('shReviews').innerHTML = bot.reviews.map(r => `
+        <div class="review-card">
+          <div class="review-head"><span>${r.author}</span><span>${'★'.repeat(r.stars)}</span></div>
+          <div class="review-body">${r.text}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('detailSheet').classList.add('open');
+    }
+
+    function closeSheet(sheetId) {
+      document.getElementById(sheetId).classList.remove('open');
+    }
+
+    function pickStar(n) {
+      chosenStar = n;
+      document.querySelectorAll('.star-chip').forEach((c, i) => c.classList.toggle('active', i + 1 === n));
+    }
+
+    function submitReview() {
+      const text = document.getElementById('revText').value.trim();
+      if (!text) return;
+      const bot = bots.find(b => b.id === activeBotId);
+      bot.reviews.unshift({ author: currentUserName, stars: chosenStar, text });
+      document.getElementById('revText').value = '';
+      renderBots();
+      openSheet(activeBotId);
+    }
+
+    setInterval(checkContestExpiry, 60000);
+  </script>
+</body>
+</html>
